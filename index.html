@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AVENGERS: DOOMSDAY // MISSION PROTOCOL</title>
+  <style>
+    :root {
+      --bg-dark: #030704;
+      --bg-panel: rgba(9, 22, 13, 0.88);
+      --doom-green: #16a34a;
+      --neon-green: #22c55e;
+      --bright-emerald: #4ade80;
+      --gold-accent: #eab308;
+      --border-glow: rgba(34, 197, 94, 0.35);
+      --text-main: #ecfdf5;
+      --text-muted: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(22, 163, 74, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 15% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 78%, rgba(239, 68, 68, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(234, 179, 8, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #020503 0%, #051109 50%, #020503 100%);
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 197, 94, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 197, 94, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .emblem-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0.11;
+    }
+
+    .emblem {
+      position: absolute;
+      stroke: var(--neon-green);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .emblem-doom { top: 6%; left: 50%; transform: translateX(-50%); width: 240px; height: 240px; stroke: #4ade80; }
+    .emblem-thor { bottom: 14%; left: -20px; width: 150px; height: 150px; stroke: #38bdf8; transform: rotate(-18deg); }
+    .emblem-cap { bottom: 14%; right: -20px; width: 150px; height: 150px; stroke: #f87171; }
+    .emblem-loki { top: 46%; right: 6%; width: 120px; height: 120px; stroke: #eab308; opacity: 0.8; }
+
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 14px 16px 10px;
+      background: rgba(2, 6, 3, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--bright-emerald);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .page-indicator {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold-accent);
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .progress-dots {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .dot {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(34, 197, 94, 0.2);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      background: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+    }
+
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px 16px 92px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      animation: slideFade 0.32s ease-out;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(22, 163, 74, 0.08);
+      backdrop-filter: blur(12px);
+      margin-bottom: 14px;
+    }
+
+    .slide-kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--neon-green);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 15%, #4ade80 65%, #eab308 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .poster-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(74, 222, 128, 0.45);
+      background: #040d07;
+      box-shadow: 0 0 24px rgba(22, 163, 74, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .poster-frame img { width: 100%; display: block; object-fit: cover; max-height: 270px; }
+
+    .poster-fallback {
+      display: none;
+      padding: 36px 18px;
+      text-align: center;
+      background: radial-gradient(circle at center, #0d331a 0%, #030905 100%);
+    }
+
+    .poster-fallback h3 { font-size: 1.4rem; letter-spacing: 3px; color: var(--bright-emerald); margin-bottom: 6px; }
+    .poster-fallback p { font-size: 0.8rem; color: #a7f3d0; }
+
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .hero-pill { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); }
+    .pill-doom { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }
+    .pill-thor { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+    .pill-cap { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+    .pill-loki { color: #facc15; border-color: rgba(250, 204, 21, 0.4); }
+
+    .squad-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .member-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(4, 14, 8, 0.9);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    .member-left { display: flex; align-items: center; gap: 12px; }
+
+    .member-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, #15803d, #052e16);
+      border: 1px solid var(--bright-emerald);
+      color: #fff;
+    }
+
+    .member-name { font-size: 1.02rem; font-weight: 800; color: #ffffff; }
+    .member-seat { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .member-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(22, 163, 74, 0.2);
+      color: var(--bright-emerald);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      letter-spacing: 0.6px;
+    }
+    .hype-box {
+      background: rgba(3, 12, 6, 0.92);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hype-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .char-counter {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-accent);
+      background: rgba(234, 179, 8, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .emoji-input {
+      width: 100%;
+      background: #020804;
+      border: 1.5px solid var(--doom-green);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1.5rem;
+      letter-spacing: 4px;
+      color: #fff;
+      text-align: center;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .emoji-pad { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 10px; }
+
+    .emoji-btn {
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .clear-btn {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .hype-rule { font-size: 0.74rem; color: #a7f3d0; opacity: 0.85; text-align: center; }
+    .hype-squad-row { display: flex; gap: 8px; margin-top: 10px; }
+
+    .squad-select, .rater-select {
+      width: 100%;
+      background: #030c06;
+      color: #ecfdf5;
+      border: 1px solid var(--border-glow);
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: 1px solid #4ade80;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .hype-feed, .info-block, .timeline-steps, .verdict-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .hype-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(4, 15, 8, 0.85);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .hype-entry-name { font-weight: 800; font-size: 0.88rem; color: var(--bright-emerald); }
+    .hype-entry-emojis { font-size: 1.15rem; letter-spacing: 2px; }
+
+    .info-item {
+      background: rgba(3, 12, 6, 0.9);
+      border-left: 4px solid var(--neon-green);
+      border-top: 1px solid rgba(34, 197, 94, 0.22);
+      border-right: 1px solid rgba(34, 197, 94, 0.22);
+      border-bottom: 1px solid rgba(34, 197, 94, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .info-item.gold-border { border-left-color: var(--gold-accent); }
+    .info-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .info-value { font-size: 1.08rem; font-weight: 800; color: #ffffff; line-height: 1.35; }
+    .info-sub { font-size: 0.82rem; color: #bbf7d0; margin-top: 4px; }
+
+    .expected-banner {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      color: #fde047;
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(3, 13, 7, 0.92);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .step-num {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(22, 163, 74, 0.25);
+      border: 1px solid var(--bright-emerald);
+      color: var(--bright-emerald);
+      font-weight: 900;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-title { font-size: 0.96rem; font-weight: 800; color: #ffffff; margin-bottom: 3px; }
+    .step-desc { font-size: 0.83rem; color: #bbf7d0; line-height: 1.4; }
+
+    .condition-box {
+      background: rgba(4, 15, 8, 0.95);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .condition-header { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--gold-accent); margin-bottom: 10px; }
+    .sim-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+    .sim-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border-glow);
+      background: rgba(22, 163, 74, 0.14);
+      color: var(--text-main);
+    }
+
+    .sim-btn.active-good { background: rgba(22, 163, 74, 0.38); border-color: #4ade80; color: #fff; }
+    .sim-btn.active-bad { background: rgba(234, 179, 8, 0.25); border-color: #eab308; color: #fef08a; }
+
+    .sim-output {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.4;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #dcfce7;
+    }
+
+    .ticket-pass {
+      background: linear-gradient(160deg, #07190e 0%, #030b06 100%);
+      border: 1.5px solid var(--gold-accent);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .ticket-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .t-meta { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(74, 222, 128, 0.22); border-radius: 10px; padding: 8px 10px; }
+    .t-meta span { display: block; font-size: 0.66rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; }
+    .t-meta strong { font-size: 0.9rem; color: #fff; font-weight: 800; }
+
+    .ticket-img-wrap { border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.2); background: #000; cursor: zoom-in; position: relative; }
+    .ticket-img-wrap img { width: 100%; display: block; max-height: 320px; object-fit: contain; background: #111; }
+    .zoom-hint { position: absolute; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.78); color: #fde047; font-size: 0.7rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(234, 179, 8, 0.45); }
+
+    .bms-link {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 10px;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid var(--gold-accent);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94); z-index: 100; padding: 20px; flex-direction: column; justify-content: center; align-items: center; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 82dvh; border-radius: 10px; border: 1px solid var(--gold-accent); }
+    .lightbox-close { margin-top: 14px; background: #ef4444; color: #fff; border: none; padding: 10px 22px; border-radius: 999px; font-weight: 800; cursor: pointer; }
+
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+    .time-box { background: rgba(2, 10, 5, 0.95); border: 1.5px solid var(--neon-green); border-radius: 14px; padding: 14px 6px; text-align: center; }
+    .time-num { font-size: 1.75rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; line-height: 1; margin-bottom: 6px; }
+    .time-unit { font-size: 0.66rem; font-weight: 800; letter-spacing: 1.2px; color: var(--bright-emerald); text-transform: uppercase; }
+    .target-note { text-align: center; font-size: 0.84rem; color: #bbf7d0; background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(74, 222, 128, 0.28); padding: 10px; border-radius: 10px; }
+
+    .rater-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .verdict-card { background: rgba(3, 12, 6, 0.9); border: 1px solid rgba(74, 222, 128, 0.28); border-radius: 10px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .verdict-mvp { font-size: 0.72rem; color: #fde047; font-weight: 700; }
+    .verdict-score { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); font-size: 0.82rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
+    .accounts-footer { margin-top: auto; padding-top: 14px; text-align: center; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.8px; color: var(--gold-accent); }
+
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; background: rgba(2, 7, 4, 0.94); backdrop-filter: blur(12px); border-top: 1px solid var(--border-glow); padding: 10px 16px; }
+    .nav-inner { max-width: 540px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .nav-btn { flex: 1; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--border-glow); background: rgba(22, 163, 74, 0.16); color: #ecfdf5; }
+    .nav-btn.primary { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; color: #ffffff; }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="hero-bg">
+    <div class="bg-grid"></div>
+    <div class="emblem-layer">
+      <svg class="emblem emblem-doom" viewBox="0 0 200 200">
+        <path d="M100 14 C48 14 26 62 24 128 L46 178 L100 190 L154 178 L176 128 C174 62 152 14 100 14 Z" />
+        <path d="M62 72 L138 72 L132 152 L100 168 L68 152 Z" />
+        <path d="M72 95 L94 102 L74 108 Z" />
+        <path d="M128 95 L106 102 L126 108 Z" />
+      </svg>
+      <svg class="emblem emblem-thor" viewBox="0 0 120 120">
+        <rect x="26" y="24" width="68" height="40" rx="6" />
+        <line x1="60" y1="64" x2="60" y2="110" stroke-width="6" />
+      </svg>
+      <svg class="emblem emblem-cap" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" />
+        <circle cx="60" cy="60" r="36" />
+        <circle cx="60" cy="60" r="22" />
+        <polygon points="60,40 65,54 80,54 68,63 72,77 60,68 48,77 52,63 40,54 55,54" />
+      </svg>
+      <svg class="emblem emblem-loki" viewBox="0 0 120 120">
+        <path d="M35 85 C20 55 24 22 44 14 C36 38 42 58 52 72" />
+        <path d="M85 85 C100 55 96 22 76 14 C84 38 78 58 68 72" />
+      </svg>
+    </div>
+  </div>
+
+  <header>
+    <div class="top-bar">
+      <div class="brand-tag"><span class="pulse-dot"></span> DOOMSDAY // SQUAD PROTOCOL</div>
+      <div class="page-indicator" id="pageIndicator">1 / 7</div>
+    </div>
+    <div class="progress-dots" id="progressDots"></div>
+  </header>
+
+  <main>
+    <!-- PAGE 1 -->
+    <section class="slide active" data-step="0">
+      <div class="card">
+        <div class="slide-kicker">Mission Briefing // 01</div>
+        <h1 class="slide-title">AVENGERS: DOOMSDAY</h1>
+
+        <div class="poster-frame">
+          <img src="poster.jpg" alt="Avengers: Doomsday Poster" onerror="this.style.display='none'; document.getElementById('posterFallback').style.display='block';" />
+          <div class="poster-fallback" id="posterFallback">
+            <h3>AVENGERS: DOOMSDAY</h3>
+            <p>Upload <strong>poster.jpg</strong> in the GitHub repo folder to display the official poster here.</p>
+          </div>
+        </div>
+
+        <div class="hero-pills">
+          <span class="hero-pill pill-doom">DOCTOR DOOM</span>
+          <span class="hero-pill pill-thor">THOR</span>
+          <span class="hero-pill pill-cap">CAPTAIN AMERICA</span>
+          <span class="hero-pill pill-loki">LOKI</span>
+        </div>
+
+        <div class="slide-kicker" style="margin-bottom: 8px;">Confirmed Squad Members</div>
+        <div class="squad-list">
+          <div class="member-card">
+            <div class="member-left">
+              <div class="member-avatar">TK</div>
+              <div>
+                <div class="member-name">TKSog</div>
+                <div class="member-seat">AUDI 2 &bull; GOLD - L19</div>
+              </div>
+            </div>
+            <span class="member-badge">CONFIRMED</span>
+          </div>
+          <div class="member-card">
+            <div class="member-left">
+              <div class="member-avatar">DV</div>
+              <div>
+                <div class="member-name">Dubey Vaibhav</div>
+                <div class="member-seat">AUDI 2 &bull; GOLD - L20</div>
+              </div>
+            </div>
+            <span class="member-badge">CONFIRMED</span>
+          </div>
+          <div class="member-card">
+            <div class="member-left">
+              <div class="member-avatar">SS</div>
+              <div>
+                <div class="member-name">Season The Srijan</div>
+                <div class="member-seat">AUDI 2 &bull; GOLD - L21</div>
+              </div>
+            </div>
+            <span class="member-badge">CONFIRMED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="slide" data-step="1">
+      <div class="card">
+        <div class="slide-kicker">Energy Check // 02</div>
+        <h2 class="slide-title">How much excited are you?</h2>
+
+        <div class="hype-box">
+          <div class="hype-label">
+            <span>Enter Hype Emojis Only</span>
+            <span class="char-counter" id="emojiCount">0 / 10</span>
+          </div>
+          <input type="text" id="hypeInput" class="emoji-input" placeholder="Tap 🔥 or 🎉 below" autocomplete="off" />
+          <div class="emoji-pad">
+            <button type="button" class="emoji-btn" onclick="addHypeEmoji('🔥')">Add 🔥</button>
+            <button type="button" class="emoji-btn" onclick="addHypeEmoji('🎉')">Add 🎉</button>
+            <button type="button" class="clear-btn" onclick="clearHypeInput()">Clear</button>
+          </div>
+          <div class="hype-rule">Maximum 10 characters. Only 🔥 and 🎉 emojis are allowed.</div>
+          <div class="hype-squad-row">
+            <select id="hypeMember" class="squad-select">
+              <option value="TKSog">TKSog</option>
+              <option value="Dubey Vaibhav">Dubey Vaibhav</option>
+              <option value="Season The Srijan">Season The Srijan</option>
+            </select>
+            <button type="button" class="action-btn" onclick="saveHype()">Lock Hype</button>
+          </div>
+        </div>
+
+        <div class="slide-kicker" style="margin-bottom: 8px;">Squad Hype Board</div>
+        <div class="hype-feed" id="hypeFeed"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="slide" data-step="2">
+      <div class="card">
+        <div class="slide-kicker">Deployment Details // 03</div>
+        <h2 class="slide-title">Official Schedule</h2>
+        <div class="info-block">
+          <div class="info-item">
+            <div class="info-label">Date &amp; Time</div>
+            <div class="info-value">9:30 AM, Sunday, 20th December</div>
+            <div class="info-sub">Ticket showtime: 09:00 AM</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Venue Location</div>
+            <div class="info-value">IP Mall, Sigra, Varanasi</div>
+            <div class="info-sub">IP Cinemas &bull; Audi 2 &bull; Gold Class (L19, L20, L21)</div>
+          </div>
+          <div class="info-item gold-border">
+            <div class="info-label">Travel &amp; Transit</div>
+            <div class="info-value">Traveling services will be looked after afterwards (most probably Rapido).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="slide" data-step="3">
+      <div class="card">
+        <div class="slide-kicker">Battle Plan // 04</div>
+        <div class="expected-banner">EXPECTED SCHEDULE</div>
+        <h2 class="slide-title">Expected Schedule</h2>
+        <div class="timeline-steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">Arrival at IP Sigra Mall</div>
+              <div class="step-desc">Squad meets up at IP Mall, Sigra, Varanasi.</div>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">Watch Avengers: Doomsday</div>
+              <div class="step-desc">Audi 2 &bull; Seats L19, L20, L21.</div>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">Post-Movie Hangout Plan</div>
+              <div class="step-desc">As per the condition of IP Mall — if it is very good and there is <strong>no crowd</strong>, we stay at <strong>IP Mall</strong>. Otherwise, if conditions don't allow, we go to <strong>JHV Mall, Varanasi</strong>.</div>
+            </div>
+          </div>
+        </div>
+        <div class="condition-box">
+          <div class="condition-header">Check Expected Hangout Destination</div>
+          <div class="sim-controls">
+            <button type="button" class="sim-btn active-good" id="btnGood" onclick="setMallCondition(true)">IP Mall Good &amp; No Crowd</button>
+            <button type="button" class="sim-btn" id="btnBad" onclick="setMallCondition(false)">Crowded / Conditions Tight</button>
+          </div>
+          <div class="sim-output" id="simOutput">Expected Plan: Conditions are very good with no crowd — staying at <strong>IP Mall, Sigra</strong>!</div>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 5 -->
+    <section class="slide" data-step="4">
+      <div class="card">
+        <div class="slide-kicker">Entry Pass // 05</div>
+        <h2 class="slide-title">Official M-Ticket</h2>
+        <div class="ticket-pass">
+          <div class="ticket-meta-grid">
+            <div class="t-meta"><span>Booking ID</span><strong>WF3PM9K</strong></div>
+            <div class="t-meta"><span>Seats (3 Tickets)</span><strong>AUDI 2 &bull; L19–L21</strong></div>
+            <div class="t-meta"><span>Showtime</span><strong>Sun, 20 Dec &bull; 09:00 AM</strong></div>
+            <div class="t-meta"><span>Format</span><strong>Hindi, 2D (Gold)</strong></div>
+          </div>
+          <div class="ticket-img-wrap" onclick="openLightbox()">
+            <img src="ticket.jpg" alt="Avengers Doomsday Ticket" id="ticketImg" onerror="this.style.display='none'; document.getElementById('ticketFallback').style.display='block';" />
+            <div class="poster-fallback" id="ticketFallback">
+              <h3>M-TICKET: WF3PM9K</h3>
+              <p>Upload <strong>ticket.jpg</strong> in the GitHub repo folder to view the QR ticket screenshot.</p>
+            </div>
+            <span class="zoom-hint">Tap to Zoom</span>
+          </div>
+          <a href="https://bmsurl.co/BMSTNY/aJxfuNasnE" target="_blank" rel="noopener noreferrer" class="bms-link">Open Original BookMyShow Ticket Link &nearr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6 -->
+    <section class="slide" data-step="5">
+      <div class="card">
+        <div class="slide-kicker">Chronometer // 06</div>
+        <h2 class="slide-title">Countdown to Doomsday</h2>
+        <p style="font-size: 0.86rem; color: #bbf7d0; margin-bottom: 6px;">Live mission clock synced to <strong>Sunday, 20 December 2026 at 9:30 AM IST</strong>:</p>
+        <div class="countdown-grid">
+          <div class="time-box"><div class="time-num" id="cdDays">00</div><div class="time-unit">Days</div></div>
+          <div class="time-box"><div class="time-num" id="cdHours">00</div><div class="time-unit">Hours</div></div>
+          <div class="time-box"><div class="time-num" id="cdMins">00</div><div class="time-unit">Mins</div></div>
+          <div class="time-box"><div class="time-num" id="cdSecs">00</div><div class="time-unit">Secs</div></div>
+        </div>
+        <div class="target-note" id="countdownStatus">IP Mall, Sigra, Varanasi &bull; TKSog, Dubey Vaibhav &amp; Season The Srijan</div>
+      </div>
+    </section>
+
+    <!-- PAGE 7 -->
+    <section class="slide" data-step="6">
+      <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="slide-kicker">Post-Credits Verdict // 07</div>
+        <h2 class="slide-title">Squad Rating &amp; MVP</h2>
+        <div class="rater-form">
+          <div class="form-row">
+            <select id="raterName" class="rater-select">
+              <option value="TKSog">TKSog</option>
+              <option value="Dubey Vaibhav">Dubey Vaibhav</option>
+              <option value="Season The Srijan">Season The Srijan</option>
+            </select>
+            <select id="raterScore" class="rater-select">
+              <option value="10/10 🔥">10/10 — Masterpiece</option>
+              <option value="9.5/10 ⚡">9.5/10 — Peak Cinema</option>
+              <option value="9/10 🛡️">9/10 — Blockbuster</option>
+              <option value="8/10 🐍">8/10 — Solid</option>
+              <option value="7/10 🎬">7/10 — Good</option>
+            </select>
+          </div>
+          <select id="raterMvp" class="rater-select">
+            <option value="Doctor Doom">MVP: Doctor Doom</option>
+            <option value="Thor">MVP: Thor</option>
+            <option value="Captain America">MVP: Captain America</option>
+            <option value="Loki">MVP: Loki</option>
+          </select>
+          <button type="button" class="action-btn" onclick="saveVerdict()">Submit Rating</button>
+        </div>
+        <div class="verdict-list" id="verdictList"></div>
+        <div class="accounts-footer">(accounts to be managed)</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="ticketLightbox" onclick="closeLightbox()">
+    <img src="ticket.jpg" alt="Zoomed Ticket" />
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">Close Ticket</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>&larr; Prev</button>
+      <button type="button" class="nav-btn primary" id="nextBtn" onclick="changeSlide(1)">Next &rarr;</button>
+    </div>
+  </nav>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const progressDots = document.getElementById('progressDots');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(i);
+      progressDots.appendChild(dot);
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentSlide].classList.remove('active');
+      progressDots.children[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      progressDots.children[currentSlide].classList.add('active');
+      pageIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.textContent = currentSlide === totalSlides - 1 ? 'Start Over ↺' : 'Next →';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      if (currentSlide === totalSlides - 1 && delta === 1) goToSlide(0);
+      else goToSlide(currentSlide + delta);
+    }
+
+    const hypeInput = document.getElementById('hypeInput');
+    const emojiCount = document.getElementById('emojiCount');
+    const ALLOWED_EMOJIS = ['🔥', '🎉'];
+
+    function sanitizeEmojis(rawText) {
+      return Array.from(rawText).filter(ch => ALLOWED_EMOJIS.includes(ch)).slice(0, 10);
+    }
+
+    hypeInput.addEventListener('input', () => {
+      const clean = sanitizeEmojis(hypeInput.value);
+      hypeInput.value = clean.join('');
+      emojiCount.textContent = `${clean.length} / 10`;
+    });
+
+    function addHypeEmoji(emoji) {
+      const current = sanitizeEmojis(hypeInput.value);
+      if (current.length < 10) {
+        current.push(emoji);
+        hypeInput.value = current.join('');
+        emojiCount.textContent = `${current.length} / 10`;
+      }
+    }
+
+    function clearHypeInput() {
+      hypeInput.value = '';
+      emojiCount.textContent = '0 / 10';
+    }
+
+    const defaultHype = { 'TKSog': '🔥🔥🔥🔥🔥🎉🎉🎉🎉🎉', 'Dubey Vaibhav': '🔥🔥🔥🔥🎉🎉🎉🎉', 'Season The Srijan': '🔥🔥🔥🔥🔥🎉🎉🎉' };
+
+    function loadHypeData() {
+      try { return JSON.parse(localStorage.getItem('doomsday_hype_v1')) || { ...defaultHype }; }
+      catch (e) { return { ...defaultHype }; }
+    }
+
+    function renderHypeFeed() {
+      const feed = document.getElementById('hypeFeed');
+      feed.innerHTML = '';
+      Object.entries(loadHypeData()).forEach(([name, emojis]) => {
+        const row = document.createElement('div');
+        row.className = 'hype-entry';
+        row.innerHTML = `<span class="hype-entry-name">${name}</span><span class="hype-entry-emojis">${emojis}</span>`;
+        feed.appendChild(row);
+      });
+    }
+
+    function saveHype() {
+      const clean = sanitizeEmojis(hypeInput.value);
+      if (!clean.length) return;
+      const member = document.getElementById('hypeMember').value;
+      const data = loadHypeData();
+      data[member] = clean.join('');
+      localStorage.setItem('doomsday_hype_v1', JSON.stringify(data));
+      renderHypeFeed();
+      clearHypeInput();
+    }
+    renderHypeFeed();
+
+    function setMallCondition(isGood) {
+      const out = document.getElementById('simOutput');
+      document.getElementById('btnGood').className = isGood ? 'sim-btn active-good' : 'sim-btn';
+      document.getElementById('btnBad').className = isGood ? 'sim-btn' : 'sim-btn active-bad';
+      out.innerHTML = isGood
+        ? 'Expected Plan: Conditions are very good with no crowd — staying at <strong>IP Mall, Sigra</strong>!'
+        : 'Expected Plan: Conditions don\'t allow at IP Mall — moving to <strong>JHV Mall, Varanasi</strong>!';
+    }
+
+    function openLightbox() { document.getElementById('ticketLightbox').classList.add('open'); }
+    function closeLightbox() { document.getElementById('ticketLightbox').classList.remove('open'); }
+
+    const targetTime = new Date('2026-12-20T09:30:00+05:30').getTime();
+    function updateCountdown() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        document.getElementById('countdownStatus').innerHTML = '<strong style="color:#fde047;">SHOWTIME: AVENGERS: DOOMSDAY IS LIVE!</strong>';
+        return;
+      }
+      document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    function loadVerdicts() {
+      try {
+        return JSON.parse(localStorage.getItem('doomsday_verdicts_v2')) || [
+          { name: 'TKSog', score: '10/10 🔥', mvp: 'Doctor Doom' },
+          { name: 'Dubey Vaibhav', score: '10/10 🔥', mvp: 'Thor' },
+          { name: 'Season The Srijan', score: '10/10 🔥', mvp: 'Captain America' }
+        ];
+      } catch (e) { return []; }
+    }
+
+    function renderVerdicts() {
+      const list = document.getElementById('verdictList');
+      list.innerHTML = '';
+      loadVerdicts().forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'verdict-card';
+        el.innerHTML = `<div><strong style="color:#fff;">${item.name}</strong><div class="verdict-mvp">MVP: ${item.mvp}</div></div><span class="verdict-score">${item.score}</span>`;
+        list.appendChild(el);
+      });
+    }
+
+    function saveVerdict() {
+      const name = document.getElementById('raterName').value;
+      const score = document.getElementById('raterScore').value;
+      const mvp = document.getElementById('raterMvp').value;
+      const items = loadVerdicts().filter(i => i.name !== name);
+      items.unshift({ name, score, mvp });
+      localStorage.setItem('doomsday_verdicts_v2', JSON.stringify(items));
+      renderVerdicts();
+    }
+    renderVerdicts();
+  </script>
+</body>
+</html>
